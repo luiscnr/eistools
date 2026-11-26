@@ -1,10 +1,10 @@
 import eumdac, shutil, os, __init__, configparser
-from eumdac.token import OAuth2Token, Creds
+#from eumdac.token import OAuth2Token, Creds
 from datetime import datetime as dt
 from datetime import timedelta
 
 
-def authorize(cred_user):
+def authorize_v4(cred_user):
     try:
         print(f'[INFO] Starting authorizing...')
         file_path = os.path.join(os.path.dirname(__init__.__file__), 'credentials.ini')
@@ -44,7 +44,7 @@ def authorize(cred_user):
 
     return token
 
-def authorize_v1_deprecated(cred_user):
+def authorize(cred_user):
     try:
         print(f'[INFO] Starting authorizing...')
         consumer_key = None
