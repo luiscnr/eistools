@@ -1,11 +1,52 @@
-import eumdac, shutil, os, __init__
+import eumdac, shutil, os, __init__, configparser
+from eumdac.token import OAuth2Token, Creds
 from datetime import datetime as dt
 from datetime import timedelta
 
 
 def authorize(cred_user):
     try:
-        print(f'[INFO] Starting atuthorizing...')
+        print(f'[INFO] Starting authorizing...')
+        file_path = os.path.join(os.path.dirname(__init__.__file__), 'credentials.ini')
+        eumdac_user, eumdac_pwd = [None]*2
+        if os.path.exists(file_path):
+            options = configparser.ConfigParser()
+            options.read(file_path)
+            key = 'default'
+            if cred_user is not None:
+                key = cred_user
+
+            if options.has_option(key, 'eumdac_user') and options.has_option(key, 'eumdac_pwd'):
+                print(f'[INFO] Getting credentials from file...')
+                eumdac_user = options[key]['eumdac_user'].strip()
+                eumdac_pwd = options[key]['eumdac_pwd'].strip()
+            if eumdac_user is None or eumdac_pwd is None:
+                print(f'[ERROR] Error getting EUMDAC credentials from file {file_path}')
+                return None
+        else:
+            print(f'[ERROR] Expected credentials file {file_path} is not available. EUMDAC authorizing is not possible.')
+            return None
+
+        creds = Creds(user=cred_user, pw=cred_pwd)
+        token = OAuth2Token().set_credentials(creds)
+
+        # if consumer_key is None or consumer_secret is None:
+        #     print(f'[INFO] Authorizing default credentials...')
+        #     consumer_key = 'OZLzfHLwVY68az_e46kBXBfJFWoa'
+        #     consumer_secret = 'EsfltgYk83QzwsG7FfUowspe4Gka'
+        # credentials = (consumer_key, consumer_secret)
+        # token = eumdac.AccessToken(credentials)
+        print(f"[INFO] This token '{token}' expires {token.expiration}")
+
+    except Exception as ex:
+        print(f'[ERROR] Authorization error: {ex}')
+        token = None
+
+    return token
+
+def authorize_v1_deprecated(cred_user):
+    try:
+        print(f'[INFO] Starting authorizing...')
         consumer_key = None
         consumer_secret = None
         file_path = os.path.join(os.path.dirname(__init__.__file__), 'credentials.ini')
@@ -29,7 +70,8 @@ def authorize(cred_user):
         token = eumdac.AccessToken(credentials)
         print(f"[INFO] This token '{token}' expires {token.expiration}")
 
-    except:
+    except Exception as ex:
+        print(f'[ERROR] Authorization error: {ex}')
         token = None
 
     return token
@@ -38,9 +80,11 @@ def authorize(cred_user):
 class EUMDAC_LOIS:
 
     def __init__(self, verbose, cred_user):
+        if cred_user is None:
+            cred_user = 'default'
         self.token = authorize(cred_user)
         if self.token is None:
-            print('[ERROR] Authorization failed. Please review credentials')
+            print(f'[ERROR] Authorization failed. Please review credentials for {cred_user}')
         self.verbose = verbose
         self.print_info_datasets = False
         self.file_list_search = None
