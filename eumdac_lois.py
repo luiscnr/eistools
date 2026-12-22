@@ -6,7 +6,7 @@ from datetime import timedelta
 
 def authorize_v4(cred_user):
     try:
-        print(f'[INFO] Starting authorizing...')
+        print(f'[INFO] Starting authorizing for user {cred_user}')
         file_path = os.path.join(os.path.dirname(__init__.__file__), 'credentials.ini')
         eumdac_user, eumdac_pwd = [None]*2
         if os.path.exists(file_path):
@@ -46,7 +46,7 @@ def authorize_v4(cred_user):
 
 def authorize(cred_user):
     try:
-        print(f'[INFO] Starting authorizing...')
+        print(f'[INFO] Starting authorizing for user {cred_user}')
         consumer_key = None
         consumer_secret = None
         file_path = os.path.join(os.path.dirname(__init__.__file__), 'credentials.ini')
